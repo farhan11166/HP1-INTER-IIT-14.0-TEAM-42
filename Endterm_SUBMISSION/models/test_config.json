@@ -1,0 +1,9 @@
+{
+  "ENTRY_Z": 1,
+  "FULL_Z": 2.5,
+  "MAX_UNITS_CAP": 100,
+  "COOLDOWN_STEPS": 5,
+  "MAX_TRADES_PER_DAY": 6,
+  "TCOST_RATE": 0.0002,
+  "EOD_PENALTY": 0.01
+}
