@@ -1,104 +1,131 @@
----
+# Neural Network Trading Strategy Backtester
 
 ## ⚙️ Overview
 
-### **1. Training Phase (`completetrain(EBX/EBY).py`)**
-> ⚠️ This script is **not meant to be executed** — it only serves as a reference for how the model was trained and thresholds were tuned.
-For EBX and EBY, the same strategy is being followed, only different columns are being used. Thus, the resulting model and scalers are different; one may run both of them separately while testing.
+### 1. Training Phase (`completetrain(EBX/EBY).py`)
+
+**Note:** This script is provided only as a reference for how the model was trained and thresholds were tuned. It is **not intended to be executed**.
+
+For EBX and EBY, the same strategy is followed, with different feature columns being used. Therefore, the resulting models and scalers are different and should be tested separately.
 
 The training script:
+
 - Loads daily CSV files (`day*.csv`) from the dataset directory.
-- Builds and trains a Neural Network classifier on pre-entry market features.
-- Tunes long/short probability thresholds to optimize performance metrics (Calmar ratio & total return).
-- Saves artifacts:
-  - `scaler(EBX).pkl`
-  - `model(EBX).weights.h5`
+- Builds and trains a Neural Network classifier using pre-entry market features.
+- Tunes long/short probability thresholds to optimize performance metrics such as Calmar Ratio and Total Return.
+- Saves the trained artifacts:
+  - `scaler_EBX.pkl`
+  - `model_EBX.weights.h5`
 
 ---
 
-Now after training and tuning we get the following files:
+After training and tuning, the following files are generated.
 
-### For EBX:
+### EBX
 
-- `model_EBX.weights.h5`: Contains the weights of nodes of the neural network.
-- `scaler_EBX.pkl`: Standardized weights of the features.
+- `model_EBX.weights.h5` – Neural network weights.
+- `scaler_EBX.pkl` – Feature scaler used during training.
 
-Same for EBY:
-- `model_EBY.weights.h5`
-- `scaler_EBY.pkl`
+### EBY
 
-We get the thresholds for both the stocks:
+- `model_EBY.weights.h5` – Neural network weights.
+- `scaler_EBY.pkl` – Feature scaler used during training.
 
-- EBX - Long: 0.56, Short: 0.45
-- EBY - Long: 0.65, Short: 0.35
+### Tuned Thresholds
 
-### How the model runs?
+| Stock | Long Threshold | Short Threshold |
+|--------|--------|--------|
+| EBX | 0.56 | 0.45 |
+| EBY | 0.65 | 0.35 |
 
-When we run the backtester (`testing(EBX/EBY).py`), the backtester loads the dataset along with model weights (.h5 file) and scalars (.pkl files).
-Then it tests on entire dataset based on the strategy, the thresholds, and the weights.
-It takes per-second data and predicts buy signal or sell signal and accordingly trades according to the given constraints:
-- EBY: 279 trading days
-- EBX: 510 days
+---
 
-Constraints:
-- Capital: Rs. 100,000 reset daily
-- Transaction Cost: 2 bips (0.02%) per side
-- Max Exposure: ±1 unit (no leverage)
-- Square-off: All positions closed by EOD
-- Penalty: 1% of open PnL if not squared off
+### Strategy Execution
 
-### **2. Testing Phase (`testing(EBX/EBY).py`)**
+The backtester loads the dataset, model weights, and scaler files and evaluates the strategy across all available trading days.
 
-> This is the **main executable script**.
+Using per-second market data, the model predicts trade probabilities and generates long or short signals subject to the constraints below.
+
+#### Dataset Size
+
+- **EBY:** 279 trading days
+- **EBX:** 510 trading days
+
+#### Trading Constraints
+
+- Initial Capital: ₹100,000 (reset daily)
+- Transaction Cost: 2 bps (0.02%) per side
+- Maximum Exposure: ±1 unit (no leverage)
+- End-of-Day Square-Off: All positions are closed before market close
+- Penalty: 1% of open PnL if positions remain open after EOD
+
+---
+
+## 2. Testing Phase (`testing_EBX.py` / `testing_EBY.py`)
+
+This is the main executable component.
 
 The testing script:
 
-- Loads the **saved model weights** and **scaler**.
+- Loads the saved model weights and scaler.
 - Iterates through daily CSV files.
-- Predicts trade probabilities and executes simulated trades.
-- Computes key performance metrics like:
-  - Total & Annualized Return
+- Predicts trade probabilities.
+- Executes simulated trades based on thresholds and constraints.
+- Computes key performance metrics including:
+  - Total Return
+  - Annualized Return
   - Sharpe Ratio
-  - Max Drawdown
+  - Maximum Drawdown
   - Calmar Ratio
   - Win Rate
-- Displays a detailed performance summary in the terminal.
+
+A detailed performance summary is displayed in the terminal after execution.
 
 ---
 
-## Download Requirements
+## 📦 Installation
+
+Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
+---
+
 ## 🧩 Configuration
 
-### **Paths (User Editable)**
+### User Editable Paths
 
-Before running `testing_EBX.py` / `testing_EBY.py`, update the dataset and model paths as per your directory structure:
+Before running the testing scripts, update the dataset path according to your local directory structure.
 
-Path to folder containing `day*.csv` files
+Required:
 
-The scaler and model paths must remain the same. Both testing files need to be run separately as per the stock. However, the strategy is the same for both.
+- Path to the folder containing all `day*.csv` files.
 
-### To run the file
+The model and scaler paths should remain unchanged unless the files are moved.
 
-#### FOR EBY
+---
+
+## ▶️ Running the Backtester
+
+### EBY
 
 ```bash
 python3 -m testing_EBY
 ```
 
-#### FOR EBX
+### EBX
 
 ```bash
 python3 -m testing_EBX
 ```
 
-## Example Output
+---
 
-```
+## 📈 Example Output
+
+```text
 Total Days : 252
 Trades Executed : 156 (Long: 131, Short: 25)
 Win Rate (%) : 70.51%
